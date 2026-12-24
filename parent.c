@@ -15,6 +15,8 @@
 
 int main(void) {
 
+    printf("Родительский процесс: PID=%ld\n", (long)getpid());
+
     // Получение имени результирующего файла
     char filename[256];
 
@@ -146,6 +148,10 @@ if (filename[0] == '\0') {
         return 1;
     }
 
+    // Перед fork сбрасываем буфер вывода, чтобы он не дублировался
+    // в дочернем процессе.
+    fflush(stdout);
+
     // Создание дочернего процесса
     pid_t pid = fork();
 
@@ -157,6 +163,9 @@ if (filename[0] == '\0') {
     }
 
     if (pid == 0) {
+
+        printf("Дочерний процесс: PID=%ld\n", (long)getpid());
+        fflush(stdout);
 
         // Запуск отдельной программы
         execl(
@@ -170,6 +179,8 @@ if (filename[0] == '\0') {
         perror("execl");
         _exit(127);
     }
+
+    printf("Создан дочерний процесс с PID=%ld\n", (long)pid);
 
     // Ожидание завершения дочернего процесса
     int wait_status;
